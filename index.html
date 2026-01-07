@@ -3,251 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lowfarm // Uber Dark</title>
+    <title>Lowfarm - Discord Automator</title>
     <style>
-        @font-face {
-            font-family: 'Uber Move';
-            src: local('Arial Black'); /* Fallback for the bold Uber look */
-        }
-
         :root {
-            --uber-black: #000000;
-            --uber-white: #FFFFFF;
-            --uber-gray: #A6A6A6;
-            --uber-dark-gray: #1F1F1F;
-            --uber-blue: #276EF1;
+            --bg-dark: #0a0a0a;
+            --card-bg: #141414;
+            --accent: #00ff88;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --input-bg: #1f1f1f;
         }
-
-        * { box-sizing: border-box; font-family: 'Uber Move', 'Helvetica Neue', Helvetica, sans-serif; }
 
         body {
-            background-color: var(--uber-black);
-            color: var(--uber-white);
-            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            overflow: hidden;
+            margin: 0;
         }
 
         .container {
-            width: 450px;
-            padding: 40px;
-            border: 1px solid var(--uber-dark-gray);
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 400px;
+            border: 1px solid #333;
         }
 
         h1 {
-            font-size: 36px;
-            font-weight: 700;
-            margin: 0 0 40px 0;
-            letter-spacing: -1px;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            text-align: center;
+            letter-spacing: 1px;
         }
 
-        .input-group { margin-bottom: 24px; }
+        .input-group {
+            margin-bottom: 1rem;
+        }
 
         label {
             display: block;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--uber-gray);
-            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
             text-transform: uppercase;
         }
 
         input {
             width: 100%;
-            background-color: var(--uber-dark-gray);
-            border: none;
-            color: var(--uber-white);
-            padding: 16px;
-            font-size: 16px;
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: white;
+            box-sizing: border-box;
             outline: none;
-            transition: 0.2s;
+            transition: border 0.3s;
         }
 
-        input:focus { box-shadow: inset 0 -2px 0 var(--uber-white); }
+        input:focus {
+            border-color: var(--accent);
+        }
 
-        .btn-primary {
+        .btn-start {
             width: 100%;
-            background-color: var(--uber-white);
-            color: var(--uber-black);
+            padding: 12px;
+            background: var(--accent);
+            color: black;
             border: none;
-            padding: 18px;
-            font-size: 16px;
-            font-weight: 700;
+            border-radius: 6px;
+            font-weight: bold;
             cursor: pointer;
-            margin-top: 20px;
-            transition: 0.2s;
+            margin-top: 1rem;
+            transition: opacity 0.3s;
         }
 
-        .btn-primary:hover { background-color: #E2E2E2; }
-        
         .btn-stop {
-            width: 100%;
-            background-color: transparent;
-            color: #FF4136;
-            border: 1px solid #FF4136;
-            padding: 18px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 12px;
+            background: #ff4444;
             display: none;
         }
 
-        .status-panel {
-            margin-top: 40px;
-            padding-top: 30px;
-            border-top: 1px solid var(--uber-dark-gray);
-        }
-
-        .status-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            font-size: 14px;
-        }
-
-        .status-label { color: var(--uber-gray); }
-        .status-value { font-weight: 700; font-family: monospace; }
-        
         #log {
-            font-size: 11px;
-            color: var(--uber-blue);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 20px;
-            text-align: center;
+            margin-top: 1.5rem;
+            height: 100px;
+            background: #000;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            overflow-y: auto;
+            border-radius: 4px;
+            color: #00ff00;
+            border: 1px solid #222;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Lowfarm</h1>
-
+    <h1>LOWFARM</h1>
+    
     <div class="input-group">
-        <label>Access Token</label>
-        <input type="password" id="token" placeholder="Enter Token">
+        <label>Account Token</label>
+        <input type="password" id="token" placeholder="Paste your discord token here">
     </div>
 
     <div class="input-group">
         <label>Channel ID</label>
-        <input type="text" id="channelId" value="1417962541702709258">
+        <input type="text" id="channelId" placeholder="e.g. 1417962541702709258">
     </div>
 
-    <div class="input-group">
-        <label>Guild ID</label>
-        <input type="text" id="guildId" value="1347804635989016617">
-    </div>
+    <button id="startBtn" class="btn-start" onclick="startLoop()">START FARMING</button>
+    <button id="stopBtn" class="btn-start btn-stop" onclick="stopLoop()">STOP</button>
 
-    <button id="startBtn" class="btn-primary" onclick="startFarm()">Start Engine</button>
-    <button id="stopBtn" class="btn-stop" onclick="stopFarm()">Stop Engine</button>
-
-    <div class="status-panel">
-        <div class="status-row">
-            <span class="status-label">Next Cycle</span>
-            <span id="timer" class="status-value">0.0s</span>
-        </div>
-        <div class="status-row">
-            <span class="status-label">Total Cycles</span>
-            <span id="cycles" class="status-value">0</span>
-        </div>
-        <div id="log">Ready to initiate</div>
-    </div>
+    <div id="log">Status: Waiting to start...</div>
 </div>
 
 <script>
-    let active = false;
-    let cycleCount = 0;
+    let running = false;
+    const logEl = document.getElementById('log');
 
-    const APP_ID = "292953664492929025";
-    const SESSION = "43c7f2a6ccf5a143bfbb9196c456b071";
+    function log(msg) {
+        const time = new Date().toLocaleTimeString();
+        logEl.innerHTML += `<div>[${time}] ${msg}</div>`;
+        logEl.scrollTop = logEl.scrollHeight;
+    }
 
-    const COMMANDS = {
-        work: { id: "901118136529588281", ver: "973314412968562777" },
-        collect: { id: "901118136529588278", ver: "973314412968562774" },
-        deposit: { id: "901118136529588275", ver: "973314412968562769" }
-    };
-
-    async function sendInteraction(token, guildId, channelId, cmdName, cmdData, options = []) {
+    async function sendCommand(token, channelId, data) {
         const payload = {
             type: 2,
-            application_id: APP_ID,
-            guild_id: guildId,
+            application_id: "292953664492929025",
+            guild_id: "1347804635989016617",
             channel_id: channelId,
-            session_id: SESSION,
-            data: {
-                version: cmdData.ver,
-                id: cmdData.id,
-                name: cmdName,
-                type: 1,
-                options: options
-            }
+            session_id: "43c7f2a6ccf5a143bfbb9196c456b071",
+            data: data,
+            nonce: Math.floor(Math.random() * 1000000000).toString()
         };
 
-        return fetch('https://discord.com/api/v9/interactions', {
-            method: 'POST',
-            headers: {
-                'Authorization': token,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-        });
-    }
-
-    function stopFarm() {
-        active = false;
-        document.getElementById('startBtn').style.display = "block";
-        document.getElementById('stopBtn').style.display = "none";
-        document.getElementById('log').innerText = "Engine Off";
-    }
-
-    async function startFarm() {
-        const token = document.getElementById('token').value;
-        const channelId = document.getElementById('channelId').value;
-        const guildId = document.getElementById('guildId').value;
-
-        if (!token) return alert("Please provide a token.");
-
-        active = true;
-        document.getElementById('startBtn').style.display = "none";
-        document.getElementById('stopBtn').style.display = "block";
-
-        while (active) {
-            // Sequence Start
-            document.getElementById('log').innerText = "Action: /work";
-            await sendInteraction(token, guildId, channelId, "work", COMMANDS.work);
-            
-            await new Promise(r => setTimeout(r, 100)); // 0.1s delay
-
-            document.getElementById('log').innerText = "Action: /collect-income";
-            await sendInteraction(token, guildId, channelId, "collect-income", COMMANDS.collect);
-
-            await new Promise(r => setTimeout(r, 100)); // 0.1s delay
-
-            document.getElementById('log').innerText = "Action: /deposit all";
-            await sendInteraction(token, guildId, channelId, "deposit", COMMANDS.deposit, [{
-                type: 3,
-                name: "amount",
-                value: "all"
-            }]);
-
-            cycleCount++;
-            document.getElementById('cycles').innerText = cycleCount;
-            document.getElementById('log').innerText = "Cooldown active";
-
-            // 26.5 Second Wait
-            let timeLeft = 26.5;
-            while (timeLeft > 0 && active) {
-                document.getElementById('timer').innerText = timeLeft.toFixed(1) + "s";
-                await new Promise(r => setTimeout(r, 100));
-                timeLeft -= 0.1;
-            }
-            document.getElementById('timer').innerText = "0.0s";
+        try {
+            const res = await fetch(`https://discord.com/api/v9/interactions`, {
+                method: "POST",
+                headers: {
+                    "Authorization": token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+            return res.ok;
+        } catch (e) {
+            return false;
         }
     }
+
+    async function startLoop() {
+        const token = document.getElementById('token').value;
+        const channelId = document.getElementById('channelId').value;
+
+        if(!token || !channelId) return alert("Fill in all fields!");
+
+        running = true;
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('stopBtn').style.display = 'block';
+        
+        while(running) {
+            // 1. Work Command
+            log("Executing /work...");
+            await sendCommand(token, channelId, {
+                version: "973314412968562777",
+                id: "901118136529588281",
+                name: "work",
+                type: 1,
+                options: []
+            });
+
+            await new Promise(r => setTimeout(r, 100)); // 0.1s delay
+
+            // 2. Collect Income
+            log("Executing /collect-income...");
+            await sendCommand(token, channelId, {
+                version: "973314412968562774",
+                id: "901118136529588278",
+                name: "collect-income",
+                type: 1,
+                options: []
+            });
+
+            await new Promise(r => setTimeout(r, 100));
+
+            // 3. Deposit All
+            log("Executing /deposit all...");
+            await sendCommand(token, channelId, {
+                version: "973314412968562769",
+                id: "901118136529588275",
+                name: "deposit",
+                type: 1,
+                options: [{type: 3, name: "amount", value: "all"}] // Assuming 'all' is a string option
+            });
+
+            log("Sequence done. Waiting 26.5s...");
+            await new Promise(r => setTimeout(r, 26500));
+        }
+    }
+
+    function stopLoop() {
+        running = false;
+        document.getElementById('startBtn').style.display = 'block';
+        document.getElementById('stopBtn').style.display = 'none';
+        log("Stopped.");
+    }
 </script>
+
 </body>
 </html>
