@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lowfarm // Uber Dark</title>
+    <style>
+        @font-face {
+            font-family: 'Uber Move';
+            src: local('Arial Black'); /* Fallback for the bold Uber look */
+        }
+
+        :root {
+            --uber-black: #000000;
+            --uber-white: #FFFFFF;
+            --uber-gray: #A6A6A6;
+            --uber-dark-gray: #1F1F1F;
+            --uber-blue: #276EF1;
+        }
+
+        * { box-sizing: border-box; font-family: 'Uber Move', 'Helvetica Neue', Helvetica, sans-serif; }
+
+        body {
+            background-color: var(--uber-black);
+            color: var(--uber-white);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 450px;
+            padding: 40px;
+            border: 1px solid var(--uber-dark-gray);
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 40px 0;
+            letter-spacing: -1px;
+        }
+
+        .input-group { margin-bottom: 24px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--uber-gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            background-color: var(--uber-dark-gray);
+            border: none;
+            color: var(--uber-white);
+            padding: 16px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus { box-shadow: inset 0 -2px 0 var(--uber-white); }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--uber-white);
+            color: var(--uber-black);
+            border: none;
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover { background-color: #E2E2E2; }
+        
+        .btn-stop {
+            width: 100%;
+            background-color: transparent;
+            color: #FF4136;
+            border: 1px solid #FF4136;
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .status-panel {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--uber-dark-gray);
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .status-label { color: var(--uber-gray); }
+        .status-value { font-weight: 700; font-family: monospace; }
+        
+        #log {
+            font-size: 11px;
+            color: var(--uber-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Lowfarm</h1>
+
+    <div class="input-group">
+        <label>Access Token</label>
+        <input type="password" id="token" placeholder="Enter Token">
+    </div>
+
+    <div class="input-group">
+        <label>Channel ID</label>
+        <input type="text" id="channelId" value="1417962541702709258">
+    </div>
+
+    <div class="input-group">
+        <label>Guild ID</label>
+        <input type="text" id="guildId" value="1347804635989016617">
+    </div>
+
+    <button id="startBtn" class="btn-primary" onclick="startFarm()">Start Engine</button>
+    <button id="stopBtn" class="btn-stop" onclick="stopFarm()">Stop Engine</button>
+
+    <div class="status-panel">
+        <div class="status-row">
+            <span class="status-label">Next Cycle</span>
+            <span id="timer" class="status-value">0.0s</span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">Total Cycles</span>
+            <span id="cycles" class="status-value">0</span>
+        </div>
+        <div id="log">Ready to initiate</div>
+    </div>
+</div>
+
+<script>
+    let active = false;
+    let cycleCount = 0;
+
+    const APP_ID = "292953664492929025";
+    const SESSION = "43c7f2a6ccf5a143bfbb9196c456b071";
+
+    const COMMANDS = {
+        work: { id: "901118136529588281", ver: "973314412968562777" },
+        collect: { id: "901118136529588278", ver: "973314412968562774" },
+        deposit: { id: "901118136529588275", ver: "973314412968562769" }
+    };
+
+    async function sendInteraction(token, guildId, channelId, cmdName, cmdData, options = []) {
+        const payload = {
+            type: 2,
+            application_id: APP_ID,
+            guild_id: guildId,
+            channel_id: channelId,
+            session_id: SESSION,
+            data: {
+                version: cmdData.ver,
+                id: cmdData.id,
+                name: cmdName,
+                type: 1,
+                options: options
+            }
+        };
+
+        return fetch('https://discord.com/api/v9/interactions', {
+            method: 'POST',
+            headers: {
+                'Authorization': token,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+    }
+
+    function stopFarm() {
+        active = false;
+        document.getElementById('startBtn').style.display = "block";
+        document.getElementById('stopBtn').style.display = "none";
+        document.getElementById('log').innerText = "Engine Off";
+    }
+
+    async function startFarm() {
+        const token = document.getElementById('token').value;
+        const channelId = document.getElementById('channelId').value;
+        const guildId = document.getElementById('guildId').value;
+
+        if (!token) return alert("Please provide a token.");
+
+        active = true;
+        document.getElementById('startBtn').style.display = "none";
+        document.getElementById('stopBtn').style.display = "block";
+
+        while (active) {
+            // Sequence Start
+            document.getElementById('log').innerText = "Action: /work";
+            await sendInteraction(token, guildId, channelId, "work", COMMANDS.work);
+            
+            await new Promise(r => setTimeout(r, 100)); // 0.1s delay
+
+            document.getElementById('log').innerText = "Action: /collect-income";
+            await sendInteraction(token, guildId, channelId, "collect-income", COMMANDS.collect);
+
+            await new Promise(r => setTimeout(r, 100)); // 0.1s delay
+
+            document.getElementById('log').innerText = "Action: /deposit all";
+            await sendInteraction(token, guildId, channelId, "deposit", COMMANDS.deposit, [{
+                type: 3,
+                name: "amount",
+                value: "all"
+            }]);
+
+            cycleCount++;
+            document.getElementById('cycles').innerText = cycleCount;
+            document.getElementById('log').innerText = "Cooldown active";
+
+            // 26.5 Second Wait
+            let timeLeft = 26.5;
+            while (timeLeft > 0 && active) {
+                document.getElementById('timer').innerText = timeLeft.toFixed(1) + "s";
+                await new Promise(r => setTimeout(r, 100));
+                timeLeft -= 0.1;
+            }
+            document.getElementById('timer').innerText = "0.0s";
+        }
+    }
+</script>
+</body>
+</html>
